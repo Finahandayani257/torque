@@ -4,6 +4,7 @@
    pengguna memilih "kurangi gerakan"). Tanpa kelas itu angka tetap apa adanya dari server. */
 
 const root = document.documentElement;
+const SLOW = parseFloat(getComputedStyle(root).getPropertyValue('--slow')) || 1;
 
 /* ---------- Halaman dimuat ulang oleh filter otomatis: tanpa animasi masuk ---------- */
 const markQuiet = () => {
@@ -73,7 +74,8 @@ function countUp(el) {
     if (!job) return;
 
     const delay = startDelay(el);
-    const duration = Math.max(380, Math.min(620, 720 - delay));
+    // Durasi dasar 380-620 ms dikalikan --slow, sama seperti animasi CSS-nya.
+    const duration = Math.max(380, Math.min(620, 720 - delay / SLOW)) * SLOW;
     render(job, 0);
 
     let done = false;

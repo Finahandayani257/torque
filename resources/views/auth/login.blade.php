@@ -3,7 +3,7 @@
 @section('content')
 <div class="login card">
     <div class="login__brand">
-        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a7 7 0 0 0-6.4 9.7L4.6 23.7a2.8 2.8 0 0 0 4 4l9.5-9.5a7 7 0 0 0 9.7-6.4l-4.3 4.3-3.5-.8-.8-3.5 4.3-4.3a7 7 0 0 0-3-.5Z" fill="none" stroke="#8c1a2d" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a7 7 0 0 0-6.4 9.7L4.6 23.7a2.8 2.8 0 0 0 4 4l9.5-9.5a7 7 0 0 0 9.7-6.4l-4.3 4.3-3.5-.8-.8-3.5 4.3-4.3a7 7 0 0 0-3-.5Z" fill="none" stroke="#8e050a" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <div><span class="brand__name">TORQUE</span><span class="brand__sub mono">STOK BENGKEL</span></div>
     </div>
     <h1 class="h2">Masuk</h1>

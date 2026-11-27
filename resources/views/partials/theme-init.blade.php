@@ -1,4 +1,4 @@
-{{-- Dipasang di <head> SEBELUM CSS: memasang tema (anti kilatan) dan kelas "anim".
+{{-- Dipasang di <head> SEBELUM CSS: memasang tema (anti kilatan), kelas "js", dan kelas "anim".
      Tanpa JavaScript tidak ada atribut/kelas apa pun, jadi halaman tampil biasa (terang, tanpa animasi). --}}
 <script>
 (function () {
@@ -8,6 +8,9 @@
         t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     d.setAttribute('data-theme', t);
+    // Kelas "js" dipasang di sini (bukan di app.js yang baru jalan setelah halaman tampil), supaya
+    // elemen yang disembunyikan lewat ".js ..." (mis. tombol Terapkan filter) tidak sempat muncul lalu hilang.
+    d.classList.add('js');
     try {
         // muat ulang karena filter otomatis: jangan ulangi animasi masuk
         var q = Number(sessionStorage.getItem('torque-quiet')) || 0;

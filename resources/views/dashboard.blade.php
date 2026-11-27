@@ -52,7 +52,7 @@
     </div>
 </section>
 
-<div class="split split--wide-left">
+<div class="split split--wide-left split--even">
     <section class="card" aria-labelledby="svc-title">
         <div class="card__head">
             <h2 id="svc-title" class="h3">Servis terbaru</h2>
@@ -86,14 +86,14 @@
     </aside>
 </div>
 
-<div class="split">
+<div class="split split--even">
     <section class="card" aria-labelledby="low-title">
         <div class="card__head">
             <h2 id="low-title" class="h3">Perlu direstok</h2>
             <a class="link mono" href="{{ route('items.index', ['status' => 'low', 'sort' => 'stock_asc']) }}">LIHAT SEMUA →</a>
         </div>
         @forelse ($lowItems as $item)
-            <a class="row" href="{{ route('items.show', $item) }}">
+            <a class="row row--stock" href="{{ route('items.show', $item) }}">
                 <div class="row__main">
                     <strong>{{ $item->name }}</strong>
                     <span class="mono muted">{{ $item->sku }} · min {{ $item->min_stock }}</span>
@@ -106,6 +106,9 @@
         @empty
             <p class="empty-note muted">Semua stok aman.</p>
         @endforelse
+        @if ($lowItems->isNotEmpty() && $lowItems->count() < 6)
+            <p class="card__rest muted">Barang lainnya stoknya aman.</p>
+        @endif
     </section>
 
     <section class="card" aria-labelledby="recent-title">

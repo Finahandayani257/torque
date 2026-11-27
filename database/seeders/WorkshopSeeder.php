@@ -115,5 +115,8 @@ class WorkshopSeeder extends Seeder
                 'complaint' => $complaint, 'labor_fee' => 25000 + ($n % 4) * 10000, 'lines' => $lines,
             ], $n % 2 ? $staff : $owner, now()->subDays(11 - $n)->setTime(9 + $n % 7, 15));
         }
+
+        // 100 servis tambahan agar grafik dashboard dan laporan terisi.
+        $this->call(ServiceDemoSeeder::class);
     }
 }

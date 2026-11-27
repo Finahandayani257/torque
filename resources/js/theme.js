@@ -6,7 +6,7 @@
      tanpa View Transitions dipakai lapisan (overlay) dengan animasi yang sama. */
 
 const KEY = 'torque-theme';
-const DURATION = 820; // ms; samakan dengan html.theme-vt::view-transition-group(root) di CSS (900ms, sedikit lebih panjang)
+const DURATION = 1250; // ms; samakan dengan html.theme-vt::view-transition-group(root) di CSS (1350ms, sedikit lebih panjang)
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');

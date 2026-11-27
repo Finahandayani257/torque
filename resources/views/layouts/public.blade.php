@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.theme-init')
-    <meta name="theme-color" content="#0e0e0f">
+    <meta name="theme-color" content="#100504">
     <title>@yield('title', 'TORQUE — Stok Bengkel')</title>
     <meta name="description" content="TORQUE membantu bengkel mencatat stok suku cadang, barang masuk dan keluar, serta memberi peringatan sebelum stok habis.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <header class="pub-nav">
     <div class="pub-wrap pub-nav__inner">
         <a class="brand" href="{{ route('home') }}">
-            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a7 7 0 0 0-6.4 9.7L4.6 23.7a2.8 2.8 0 0 0 4 4l9.5-9.5a7 7 0 0 0 9.7-6.4l-4.3 4.3-3.5-.8-.8-3.5 4.3-4.3a7 7 0 0 0-3-.5Z" fill="none" stroke="#8c1a2d" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a7 7 0 0 0-6.4 9.7L4.6 23.7a2.8 2.8 0 0 0 4 4l9.5-9.5a7 7 0 0 0 9.7-6.4l-4.3 4.3-3.5-.8-.8-3.5 4.3-4.3a7 7 0 0 0-3-.5Z" fill="none" stroke="#8e050a" stroke-width="1.8" stroke-linejoin="round"/></svg>
             <span><span class="brand__name">TORQUE</span><span class="brand__sub mono">STOK BENGKEL</span></span>
         </a>
         <nav class="pub-nav__links" aria-label="Akun">

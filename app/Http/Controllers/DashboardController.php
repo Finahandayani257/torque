@@ -29,7 +29,7 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $recent = StockMovement::with(['item', 'user'])->latest()->limit(8)->get();
+        $recent = StockMovement::with(['item', 'user'])->latest()->limit(6)->get();
 
         // Pemasukan servis 14 hari terakhir (servis yang dibatalkan tidak dihitung).
         $from = today()->subDays(13);

@@ -10,7 +10,7 @@
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Supplier</th><th>Telepon</th><th>Alamat</th><th class="num">Barang</th>@if ($owner)<th></th>@endif</tr></thead>
+            <thead><tr><th>Supplier</th><th>Telepon</th><th>Alamat</th><th class="num">Barang</th>@if ($owner)<th class="col-actions"><span class="sr-only">Aksi</span></th>@endif</tr></thead>
             <tbody>
             @forelse ($suppliers as $s)
                 <tr>
@@ -19,13 +19,15 @@
                     <td class="muted">{{ $s->address ?: '—' }}</td>
                     <td class="num mono">{{ $s->items_count }}</td>
                     @if ($owner)
-                        <td class="actions">
-                            <a class="btn btn--ghost btn--small" href="{{ route('suppliers.edit', $s) }}">Ubah</a>
-                            <form method="post" action="{{ route('suppliers.destroy', $s) }}" data-confirm="Hapus supplier {{ $s->name }}? Barang terkait tidak ikut terhapus.">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn--danger btn--small" type="submit">Hapus</button>
-                            </form>
+                        <td class="col-actions">
+                            <div class="actions__box">
+                                <a class="btn btn--ghost btn--small" href="{{ route('suppliers.edit', $s) }}">Ubah</a>
+                                <form method="post" action="{{ route('suppliers.destroy', $s) }}" data-confirm="Hapus supplier {{ $s->name }}? Barang terkait tidak ikut terhapus.">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn--danger btn--small" type="submit">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     @endif
                 </tr>
