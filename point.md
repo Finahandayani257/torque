@@ -17,11 +17,11 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 5. Bug tombol muncul lalu hilang: kelas `js` dipasang di `<head>` (`partials/theme-init.blade.php`), aturan `.js .toolbar[data-autosubmit] [type=submit]`.
 6. Mode terang & gelap sudah ada sejak awal (gelap dominan hitam).
 7. **Tema final saat ini — "aurora glass" (acuan: dashboard Afterwork, gambar dari Fina; sebelumnya merah/Roboto/tabel kapital dianggap "jadul" dan DIBUANG):**
-   - Palet: hitam-navy #02070c, teal #0b6b7a, cyan #19c3d4, biru #2d7cff, mint #5eead4. Nama token `--c1..--c5`, `--crimson`, `--hot` dipertahankan tapi nilainya sekarang teal/cyan (jangan kaget namanya masih "crimson"). Merah hanya untuk bahaya/stok habis; "menipis" = ungu-biru (`--warn`).
+   - Palet: hitam-navy #02070c, teal #0b6b7a, cyan #19c3d4, mint #5eead4. TANPA biru (biru/pita neon di gambar acuan cuma efek foto, sudah dibuang atas permintaan Fina). Nama token `--c1..--c5`, `--crimson`, `--hot` dipertahankan tapi nilainya sekarang teal/cyan (jangan kaget namanya masih "crimson"). Merah hanya untuk bahaya/stok habis; "menipis" = ungu-biru (`--warn`).
    - Font Inter (400-700), kalimat biasa (BUKAN kapital), judul 600. Link font di 3 layout (`layouts/app|guest|public.blade.php`), `theme-color` #02070c.
-   - Liquid glass: token `--glass-a/--glass-b/--glass-blur/--rim/--spec`; kartu/stat/form/sidebar `backdrop-filter`, sudut besar (`--radius: 18px`, sidebar 22px, tombol 12px), garis rambut, highlight spekular `::before`.
-   - Latar: `body::before` (`--ambient`, cahaya teal/biru) + `body::after` (dua pita neon diagonal cyan-biru, blur, opasitas `--streak-op`: gelap .9, terang .38), bergeser pelan (ikut `--slow`).
-   - Tabel bersih: kepala kaca halus abu, garis rambut antar baris, tanpa garis kolom/belang, hover teal lembut. Batang grafik gradasi teal-biru.
+   - Liquid glass: token `--glass-a/--glass-b/--glass-blur/--rim/--spec`; kartu/stat/form/sidebar `backdrop-filter`, sudut besar (`--radius: 18px`, sidebar 22px, tombol 12px), garis rambut, blur 34px + saturate 190%, tepi terang atas-kiri/redup bawah-kanan, `--inner-glow`, highlight spekular radial `::before`. Bila berat di HP, kecilkan `--glass-blur`.
+   - Latar: hanya `body::before` (`--ambient`): blob teal besar yang bergeser pelan; kaca membiaskannya. Tidak ada pita neon.
+   - Tabel bersih: kepala kaca halus abu, garis rambut antar baris, tanpa garis kolom/belang, hover teal lembut. Batang grafik gradasi teal-mint.
    - Blok "Kulit aurora glass" ada di `resources/css/app.css` SEBELUM bagian animasi; token ada di paling atas file. Animasi, mode gelap/terang, transisi tema tidak diubah.
 
 ## Cara menerapkan & menjalankan

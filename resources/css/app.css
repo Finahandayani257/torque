@@ -73,16 +73,17 @@
     /* liquid glass */
     --glass-a: rgba(255, 255, 255, .72);
     --glass-b: rgba(255, 255, 255, .44);
-    --glass-blur: blur(26px) saturate(160%);
+    --glass-blur: blur(34px) saturate(190%);
     --rim: rgba(255, 255, 255, .95);
+    --rim-dim: rgba(255, 255, 255, .5);
+    --inner-glow: rgba(255, 255, 255, .35);
     --spec: rgba(255, 255, 255, .55);
     --side-glass: linear-gradient(160deg, rgba(6, 26, 36, .9), rgba(10, 51, 64, .88));
     --side-glass-solid: linear-gradient(160deg, #061a24, #0a3340);
     --side-edge: rgba(255, 255, 255, .16);
     --menu-on: rgba(255, 255, 255, .12);
     --menu-on-ink: #5eead4;
-    --streak-op: .38;
-    --ambient: radial-gradient(900px 620px at 4% -6%, rgba(25, 195, 212, .30), transparent 62%), radial-gradient(760px 560px at 104% 20%, rgba(45, 124, 255, .22), transparent 62%), radial-gradient(900px 520px at 40% 112%, rgba(25, 195, 212, .18), transparent 62%);
+    --ambient: radial-gradient(1000px 680px at 62% 60%, rgba(20, 184, 166, .30), transparent 64%), radial-gradient(760px 560px at 6% 0%, rgba(25, 195, 212, .30), transparent 62%), radial-gradient(800px 560px at 100% 100%, rgba(11, 124, 138, .22), transparent 62%);
 
     /* kecepatan animasi: naikkan untuk lebih lambat (1 = kecepatan awal) */
     --slow: 2.4;
@@ -129,15 +130,16 @@
     --shadow-md: 0 10px 28px rgba(0, 0, 0, .65);
     --shadow-lg: 0 20px 50px rgba(0, 0, 0, .5);
 
-    --glass-a: rgba(255, 255, 255, .075);
-    --glass-b: rgba(255, 255, 255, .025);
-    --rim: rgba(255, 255, 255, .16);
-    --spec: rgba(255, 255, 255, .09);
+    --glass-a: rgba(255, 255, 255, .11);
+    --glass-b: rgba(255, 255, 255, .03);
+    --rim: rgba(255, 255, 255, .3);
+    --rim-dim: rgba(255, 255, 255, .06);
+    --inner-glow: rgba(94, 234, 212, .06);
+    --spec: rgba(255, 255, 255, .16);
     --side-glass: linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
     --side-glass-solid: linear-gradient(160deg, #0a1a22, #02070c);
     --side-edge: rgba(255, 255, 255, .1);
-    --streak-op: .9;
-    --ambient: radial-gradient(900px 620px at 4% -6%, rgba(25, 195, 212, .22), transparent 62%), radial-gradient(760px 560px at 104% 20%, rgba(45, 124, 255, .22), transparent 62%), radial-gradient(900px 520px at 40% 112%, rgba(25, 195, 212, .14), transparent 62%);
+    --ambient: radial-gradient(1100px 700px at 62% 58%, rgba(20, 184, 166, .34), transparent 64%), radial-gradient(760px 560px at 8% 4%, rgba(11, 107, 122, .30), transparent 62%), radial-gradient(820px 600px at 100% 100%, rgba(25, 195, 212, .26), transparent 62%), radial-gradient(520px 420px at 92% 8%, rgba(94, 234, 212, .12), transparent 62%);
 }
 
 [data-theme='dark'] .side { --accent: #2ddbc8; --accent-ink: #02161a; }
@@ -608,18 +610,11 @@ input:-webkit-autofill, select:-webkit-autofill { -webkit-text-fill-color: var(-
 
 body { position: relative; background: var(--canvas); font-weight: 400; letter-spacing: -.003em; overflow-x: hidden; }
 
-/* latar: cahaya ambient + dua pita neon diagonal yang ditembus kaca */
-body::before { content: ''; position: fixed; inset: -10%; z-index: -2; pointer-events: none; background: var(--ambient); }
-body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--streak-op);
-    background:
-        linear-gradient(90deg, transparent 0 8%, rgba(25, 200, 255, .0) 14%, #19d3e8 34%, #2d7cff 62%, transparent 92%) no-repeat -10% 84% / 90% 9vmin,
-        linear-gradient(90deg, transparent 0 20%, rgba(45, 124, 255, .0) 30%, #2d7cff 58%, #19d3e8 80%, transparent 100%) no-repeat 112% 12% / 70% 6vmin;
-    filter: blur(34px); transform: rotate(-24deg) scale(1.25); transform-origin: 50% 50%; }
+/* latar: blob teal besar yang bergeser pelan; kaca di atasnya membiaskan cahaya ini */
+body::before { content: ''; position: fixed; inset: -12%; z-index: -1; pointer-events: none; background: var(--ambient); }
 @media (prefers-reduced-motion: no-preference) {
-    @keyframes drift { to { transform: translate3d(-3%, 2.5%, 0) scale(1.08); } }
-    @keyframes streak { to { transform: rotate(-24deg) scale(1.25) translate3d(2%, -2%, 0); } }
-    body::before { animation: drift calc(14s * var(--slow)) ease-in-out infinite alternate; }
-    body::after { animation: streak calc(12s * var(--slow)) ease-in-out infinite alternate; }
+    @keyframes drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(-4%, 3%, 0) scale(1.1); } }
+    body::before { animation: drift calc(16s * var(--slow)) ease-in-out infinite alternate; }
 }
 
 /* tipografi: kalimat biasa, tebal sedang */
@@ -643,12 +638,12 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
     background: linear-gradient(145deg, var(--glass-a), var(--glass-b));
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-lg);
+    box-shadow: inset 1px 1px 0 var(--rim), inset -1px -1px 0 var(--rim-dim), inset 0 0 36px var(--inner-glow), var(--shadow-lg);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
 .card, .stat, .feat__item, .mock__list { position: relative; }
 .card.sticky { position: sticky; }
-.card::before, .stat::before, .feat__item::before, .mock__list::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(160deg, var(--spec), transparent 34%); }
+.card::before, .stat::before, .feat__item::before, .mock__list::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 90% at 0% 0%, var(--spec), transparent 55%); }
 .card--flush { overflow: hidden; }
 .card, .stat { padding: 24px; }
 .stat { padding: 18px 20px; }
@@ -672,7 +667,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 .menu a.is-active { background: var(--menu-on); color: var(--menu-on-ink); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 24px color-mix(in srgb, var(--c5) 22%, transparent); }
 .panel-head { padding-top: 6px; }
 .panel-search input { border-radius: 12px; background: var(--glass-a); border-color: var(--border); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-.panel-user__dot { border-radius: 50%; background: linear-gradient(135deg, var(--c5), #2d7cff); color: #02161a; }
+.panel-user__dot { border-radius: 50%; background: linear-gradient(135deg, #5eead4, var(--c4)); color: #02161a; }
 .topbar { background: var(--side-glass-solid); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--side-edge); }
 .burger, .theme-toggle { border-radius: 12px; }
 .theme-toggle { background: var(--glass-a); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
@@ -701,7 +696,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 .table tbody tr:last-child td { border-bottom: 0; }
 .total-row td { border-top: 1px solid var(--border-hi); font-weight: 600; }
 a.row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: none; }
-.svc-row__dot { border-radius: 50%; background: linear-gradient(135deg, var(--c5), #2d7cff); color: #02161a; }
+.svc-row__dot { border-radius: 50%; background: linear-gradient(135deg, #5eead4, var(--c4)); color: #02161a; }
 .thumb { border-radius: 10px; }
 
 /* form */
@@ -712,12 +707,12 @@ a.row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); box
 .field input[type='file']::file-selector-button { border-radius: 8px; }
 .bars__track, .bars__fill { border-radius: 999px; }
 .chart__bar { border-radius: 8px 8px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c5) 70%, transparent), var(--bar)); }
-.chart__bar--today, .chart__col:hover .chart__bar--today { background: linear-gradient(180deg, #5eead4, #2d7cff); }
+.chart__bar--today, .chart__col:hover .chart__bar--today { background: linear-gradient(180deg, #5eead4, #19c3d4); }
 .login__demo { text-transform: none; letter-spacing: 0; }
 
 /* blok sorotan: kaca teal-biru */
 .auth__brand, .promo, .mock__chart, .cta {
-    background: linear-gradient(150deg, rgba(11, 107, 122, .92), rgba(10, 51, 64, .94) 60%, rgba(8, 28, 52, .96));
+    background: linear-gradient(150deg, rgba(11, 107, 122, .92), rgba(10, 51, 64, .94) 60%, rgba(4, 34, 40, .96));
     border: 1px solid rgba(255,255,255,.16); border-radius: 22px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.22), var(--shadow-lg);
 }
