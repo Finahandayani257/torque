@@ -1,5 +1,7 @@
 # TORQUE — catatan lanjut proyek (point.md)
 
+Terakhir diperbarui: 2026-12-04 (tema aurora glass).
+
 Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia, ringkas.
 
 ## Proyek
@@ -13,14 +15,14 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 3. Dashboard: tabel/kartu sama tinggi, tidak ada ruang kosong beda-beda (`.split--even`, `.card__rest`).
 4. 100 data servis contoh: `database/seeders/ServiceDemoSeeder.php` (`php artisan db:seed --class=ServiceDemoSeeder`, aman diulang).
 5. Bug tombol muncul lalu hilang: kelas `js` dipasang di `<head>` (`partials/theme-init.blade.php`), aturan `.js .toolbar[data-autosubmit] [type=submit]`.
-6. Palet merah dari gambar Fina: c1 #100504, c2 #320706, c3 #580309, c4 #8e050a, c5 #d12a17. Mode terang: satu warna jadi putih.
-7. Mode gelap dominan hitam (acuan AutoWorks).
-8. **Terbaru — liquid glass + tegas + Roboto (acuan BlurAdmin):**
-   - Font Roboto (400/500/700/900); judul `.h1/.h2/.h3`, tombol, label form, kepala tabel = KAPITAL tebal. Link font ada di 3 layout (`layouts/app|guest|public.blade.php`), `theme-color` = #050505.
-   - Palet hanya merah + hitam (+ putih di mode terang). Hijau/emas dihapus: status OK = netral (outline), menipis = merah outline, habis = merah solid.
-   - Liquid glass: token `--glass-a/--glass-b/--glass-blur/--rim/--spec`, latar ambient merah `body::before` (`--ambient`, bergeser pelan, ikut `--slow`), kartu/stat/sidebar/form kaca dengan `backdrop-filter`, highlight spekular `::before`.
-   - Tegas: sudut kecil (`--radius: 8px`, tombol 5px, badge 3px), tabel kepala hitam pekat + garis bawah merah 2px, garis kolom & baris, baris belang, hover merah + batang kiri, judul panel dengan batang merah, kartu stat bergaris atas merah.
-   - Blok "Kulit liquid glass + tegas" ada di app.css SEBELUM bagian animasi; menimpa gaya dasar. Animasi, mode gelap/terang, transisi tema tidak diubah.
+6. Mode terang & gelap sudah ada sejak awal (gelap dominan hitam).
+7. **Tema final saat ini — "aurora glass" (acuan: dashboard Afterwork, gambar dari Fina; sebelumnya merah/Roboto/tabel kapital dianggap "jadul" dan DIBUANG):**
+   - Palet: hitam-navy #02070c, teal #0b6b7a, cyan #19c3d4, biru #2d7cff, mint #5eead4. Nama token `--c1..--c5`, `--crimson`, `--hot` dipertahankan tapi nilainya sekarang teal/cyan (jangan kaget namanya masih "crimson"). Merah hanya untuk bahaya/stok habis; "menipis" = ungu-biru (`--warn`).
+   - Font Inter (400-700), kalimat biasa (BUKAN kapital), judul 600. Link font di 3 layout (`layouts/app|guest|public.blade.php`), `theme-color` #02070c.
+   - Liquid glass: token `--glass-a/--glass-b/--glass-blur/--rim/--spec`; kartu/stat/form/sidebar `backdrop-filter`, sudut besar (`--radius: 18px`, sidebar 22px, tombol 12px), garis rambut, highlight spekular `::before`.
+   - Latar: `body::before` (`--ambient`, cahaya teal/biru) + `body::after` (dua pita neon diagonal cyan-biru, blur, opasitas `--streak-op`: gelap .9, terang .38), bergeser pelan (ikut `--slow`).
+   - Tabel bersih: kepala kaca halus abu, garis rambut antar baris, tanpa garis kolom/belang, hover teal lembut. Batang grafik gradasi teal-biru.
+   - Blok "Kulit aurora glass" ada di `resources/css/app.css` SEBELUM bagian animasi; token ada di paling atas file. Animasi, mode gelap/terang, transisi tema tidak diubah.
 
 ## Cara menerapkan & menjalankan
 - File berubah ada di zip `torque-glass-files.zip` (struktur folder sama dengan repo; timpa ke folder proyek).
@@ -30,10 +32,10 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 
 ## Belum / ide lanjutan
 - Cek visual halaman yang belum dirender: Barang, Servis (form), Laporan, Stok opname, Belanja, Pengguna, halaman depan, masuk/daftar (CSS sudah mencakup, tapi belum dicek mata).
-- Cek `.card__head` di tiap halaman setelah judul jadi kapital (teks panjang bisa wrap).
+- Kartu stat 'Nilai persediaan' bisa wrap di layar sempit (kecilkan `.stat__value--sm`).
 - Performa: `backdrop-filter` berat di HP lemah; bila patah-patah, kurangi `blur(22px)` di `--glass-blur`.
-- Push ke GitHub belum dilakukan dari sesi ini (akses sandbox hanya baca). Lakukan sendiri: `git add -A && git commit -m "Liquid glass, Roboto, tabel tegas" && git push`.
+- Push ke GitHub belum dilakukan dari sesi ini (akses sandbox hanya baca). Lakukan sendiri: `git add -A && git commit -m "Aurora glass theme" && git push`.
 
 ## Catatan kerja
 - Jangan pakai `git stash -u` (pernah menghilangkan file patch yang belum ter-track).
-- Kontras teks dicek dengan skrip WCAG; teks putih di #d12a17 ≈ 4.9:1.
+- Kontras: tombol terang = putih di #0b7c8a (≈5:1); tombol gelap = teks #02161a di #2ddbc8. Cek ulang bila warna diubah.
