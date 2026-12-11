@@ -44,3 +44,9 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 - Kontras: tombol terang = putih di #0b7c8a (≈5:1); tombol gelap = teks #02161a di #2ddbc8. Cek ulang bila warna diubah.
 
 - Jika tampilan lama masih muncul di browser: jalankan `npm run build` (atau `npm run dev`) lalu Ctrl+Shift+R. `php artisan serve` memakai `public/build` bila `npm run dev` tidak jalan.
+
+## Ditunda (atas permintaan Fina, dikerjakan nanti)
+- Versi ringan untuk HP: kurangi `--glass-blur` (34px → ~12px) dan hentikan animasi `body::before` di layar kecil (`@media (max-width: 880px)`), supaya tidak lag di HP kelas bawah.
+- PWA (manifest.json, ikon, service worker) lalu APK pembungkus (PWABuilder/Capacitor). Syarat: web di-host online dengan HTTPS.
+- Seeder data setahun penuh agar grafik "Tahun lalu" terisi.
+- Sekarang fokus: memperbaiki fitur-fitur aplikasi.
