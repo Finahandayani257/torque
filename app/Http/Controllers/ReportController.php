@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Models\Service;
+use App\Models\ServicePayment;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -19,22 +21,37 @@ class ReportController extends Controller
 
         $base = DB::table('services')->where('services.status', 'done')->whereBetween('services.created_at', [$fromAt, $toAt]);
 
-        $count = (clone $base)->count();
-        $labor = (int) (clone $base)->sum('services.labor_fee');
+        $summary = $this->summarize($fromAt, $toAt);
 
-        $parts = (clone $base)
-            ->join('service_items', 'service_items.service_id', '=', 'services.id')
-            ->selectRaw('COALESCE(SUM(service_items.quantity * service_items.unit_price), 0) as revenue, COALESCE(SUM(service_items.quantity * service_items.unit_cost), 0) as cost')
-            ->first();
-
-        $summary = [
-            'services' => $count,
-            'revenue' => $labor + (int) $parts->revenue,
-            'labor' => $labor,
-            'parts_revenue' => (int) $parts->revenue,
-            // Laba kotor = jasa + (harga jual - harga beli) barang yang dipakai
-            'profit' => $labor + (int) $parts->revenue - (int) $parts->cost,
+        // Bandingkan dengan periode sebelumnya yang panjangnya sama.
+        $days = (int) abs($fromAt->diffInDays($toAt->copy()->startOfDay())) + 1;
+        $prevTo = $fromAt->copy()->subDay()->endOfDay();
+        $prevFrom = $prevTo->copy()->subDays($days - 1)->startOfDay();
+        $prev = $this->summarize($prevFrom, $prevTo);
+        $delta = fn (int $now, int $before) => $before > 0 ? (int) round(($now - $before) / $before * 100) : null;
+        $deltas = [
+            'services' => $delta($summary['services'], $prev['services']),
+            'revenue' => $delta($summary['revenue'], $prev['revenue']),
+            'profit' => $delta($summary['profit'], $prev['profit']),
         ];
+
+        // Uang yang benar-benar diterima pada periode ini (menurut tanggal bayar), per cara bayar.
+        $received = DB::table('service_payments')
+            ->join('services', 'services.id', '=', 'service_payments.service_id')
+            ->where('services.status', '!=', 'canceled')
+            ->whereBetween('service_payments.paid_at', [$fromAt, $toAt])
+            ->selectRaw('service_payments.method, SUM(service_payments.amount) as total, COUNT(*) as n')
+            ->groupBy('service_payments.method')
+            ->get()
+            ->keyBy('method');
+        $receivedTotal = (int) $received->sum('total');
+
+        // Piutang: servis selesai pada periode ini yang belum lunas.
+        $receivables = Service::with(['lines', 'payments'])
+            ->unpaid()->where('services.status', 'done')->whereBetween('services.created_at', [$fromAt, $toAt])
+            ->orderByRaw('('.Service::TOTAL_SQL.' - '.Service::PAID_SQL.') desc')
+            ->get();
+        $receivableTotal = (int) $receivables->sum(fn ($s) => $s->balance);
 
         // Pendapatan per hari untuk grafik batang
         $perDay = (clone $base)
@@ -75,10 +92,53 @@ class ReportController extends Controller
             'from' => $from,
             'to' => $to,
             'summary' => $summary,
+            'deltas' => $deltas,
+            'received' => $received,
+            'receivedTotal' => $receivedTotal,
+            'receivables' => $receivables,
+            'receivableTotal' => $receivableTotal,
+            'presets' => $this->presets(),
             'daily' => $daily,
             'top' => $top,
             'dormant' => $dormant,
         ]);
+    }
+
+    /** @return array{services:int,revenue:int,labor:int,parts_revenue:int,profit:int} */
+    private function summarize(Carbon $fromAt, Carbon $toAt): array
+    {
+        $base = DB::table('services')->where('services.status', 'done')->whereBetween('services.created_at', [$fromAt, $toAt]);
+
+        $count = (clone $base)->count();
+        $labor = (int) (clone $base)->sum('services.labor_fee');
+
+        $parts = (clone $base)
+            ->join('service_items', 'service_items.service_id', '=', 'services.id')
+            ->selectRaw('COALESCE(SUM(service_items.quantity * service_items.unit_price), 0) as revenue, COALESCE(SUM(service_items.quantity * service_items.unit_cost), 0) as cost')
+            ->first();
+
+        return [
+            'services' => $count,
+            'revenue' => $labor + (int) $parts->revenue,
+            'labor' => $labor,
+            'parts_revenue' => (int) $parts->revenue,
+            // Laba kotor = jasa + (harga jual - harga beli) barang yang dipakai
+            'profit' => $labor + (int) $parts->revenue - (int) $parts->cost,
+        ];
+    }
+
+    /** @return array<string, array{0:string,1:string}> label => [dari, sampai] */
+    private function presets(): array
+    {
+        $today = now()->startOfDay();
+        $last = $today->copy()->subMonthNoOverflow();
+
+        return [
+            '7 hari' => [$today->copy()->subDays(6)->format('Y-m-d'), $today->format('Y-m-d')],
+            'Bulan ini' => [$today->copy()->startOfMonth()->format('Y-m-d'), $today->format('Y-m-d')],
+            'Bulan lalu' => [$last->copy()->startOfMonth()->format('Y-m-d'), $last->copy()->endOfMonth()->format('Y-m-d')],
+            'Tahun ini' => [$today->copy()->startOfYear()->format('Y-m-d'), $today->format('Y-m-d')],
+        ];
     }
 
     public function exportServices(Request $request): StreamedResponse
@@ -93,14 +153,15 @@ class ReportController extends Controller
             ->selectRaw('services.number, services.created_at, services.customer_name, services.plate, services.vehicle, services.labor_fee, services.status')
             ->selectRaw('COALESCE(SUM(service_items.quantity * service_items.unit_price), 0) as parts')
             ->selectRaw('COALESCE(SUM(service_items.quantity * service_items.unit_cost), 0) as cost')
+            ->selectRaw(Service::PAID_SQL.' as paid')
             ->cursor();
 
         return $this->csv('servis_'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv',
-            ['No. Servis', 'Tanggal', 'Pelanggan', 'Plat', 'Kendaraan', 'Jasa', 'Barang', 'Total', 'Modal barang', 'Laba kotor', 'Status'],
+            ['No. Servis', 'Tanggal', 'Pelanggan', 'Plat', 'Kendaraan', 'Jasa', 'Barang', 'Total', 'Modal barang', 'Laba kotor', 'Dibayar', 'Sisa tagihan', 'Status'],
             function ($out) use ($rows) {
                 foreach ($rows as $r) {
                     $total = $r->labor_fee + $r->parts;
-                    fputcsv($out, [$r->number, Carbon::parse($r->created_at)->format('Y-m-d H:i'), $r->customer_name, $r->plate, $r->vehicle, $r->labor_fee, $r->parts, $total, $r->cost, $total - $r->cost, $r->status === 'done' ? 'Selesai' : 'Dibatalkan']);
+                    fputcsv($out, [$r->number, Carbon::parse($r->created_at)->format('Y-m-d H:i'), $r->customer_name, $r->plate, $r->vehicle, $r->labor_fee, $r->parts, $total, $r->cost, $total - $r->cost, $r->paid, $r->status === 'canceled' ? 0 : max(0, $total - $r->paid), Service::STATUSES[$r->status] ?? $r->status]);
                 }
             });
     }

@@ -2,8 +2,21 @@
 @section('title', 'Laporan')
 
 @section('content')
-@php $max = max(1, $daily->max('total') ?? 1); @endphp
-<x-page-header title="Laporan" subtitle="Ringkasan pendapatan servis dan pergerakan barang. Servis yang dibatalkan tidak dihitung." />
+@php
+    $max = max(1, $daily->max('total') ?? 1);
+    $rp = fn ($n) => \App\Support\Access::rupiah($n);
+    $delta = function (?int $d) {
+        if ($d === null) return '';
+        return '<span class="delta '.($d >= 0 ? 'delta--up' : 'delta--down').'">'.($d >= 0 ? '▲ ' : '▼ ').abs($d).'% vs periode sebelumnya</span>';
+    };
+@endphp
+<x-page-header title="Laporan" subtitle="Pendapatan dihitung dari servis yang selesai. Uang diterima dan piutang dihitung dari catatan pembayaran. Servis dibatalkan tidak dihitung." />
+
+<nav class="tabs presets" aria-label="Periode cepat">
+    @foreach ($presets as $label => [$pf, $pt])
+        <a class="tabs__item {{ $from->format('Y-m-d') === $pf && $to->format('Y-m-d') === $pt ? 'is-active' : '' }}" href="{{ route('reports.index', ['from' => $pf, 'to' => $pt]) }}">{{ $label }}</a>
+    @endforeach
+</nav>
 
 <form class="toolbar" method="get" action="{{ route('reports.index') }}">
     <div class="field"><label for="from">Dari</label><input id="from" name="from" type="date" value="{{ $from->format('Y-m-d') }}"></div>
@@ -19,9 +32,11 @@
 </form>
 
 <section class="stats" aria-label="Ringkasan periode">
-    <div class="stat"><span class="stat__label mono">JUMLAH SERVIS</span><span class="stat__value">{{ $summary['services'] }}</span></div>
-    <div class="stat"><span class="stat__label mono">PENDAPATAN</span><span class="stat__value stat__value--sm">{{ \App\Support\Access::rupiah($summary['revenue']) }}</span><span class="stat__hint muted">jasa {{ \App\Support\Access::rupiah($summary['labor']) }} · barang {{ \App\Support\Access::rupiah($summary['parts_revenue']) }}</span></div>
-    <div class="stat"><span class="stat__label mono">LABA KOTOR</span><span class="stat__value stat__value--sm qty--in">{{ \App\Support\Access::rupiah($summary['profit']) }}</span><span class="stat__hint muted">jasa + (jual − beli) barang</span></div>
+    <div class="stat"><span class="stat__label mono">JUMLAH SERVIS</span><span class="stat__value">{{ $summary['services'] }}</span><span class="stat__hint muted">{!! $delta($deltas['services']) !!}</span></div>
+    <div class="stat"><span class="stat__label mono">PENDAPATAN</span><span class="stat__value stat__value--sm">{{ $rp($summary['revenue']) }}</span><span class="stat__hint muted">jasa {{ $rp($summary['labor']) }} · barang {{ $rp($summary['parts_revenue']) }}</span><span class="stat__hint muted">{!! $delta($deltas['revenue']) !!}</span></div>
+    <div class="stat"><span class="stat__label mono">LABA KOTOR</span><span class="stat__value stat__value--sm qty--in">{{ $rp($summary['profit']) }}</span><span class="stat__hint muted">jasa + (jual − beli) barang</span><span class="stat__hint muted">{!! $delta($deltas['profit']) !!}</span></div>
+    <div class="stat"><span class="stat__label mono">UANG DITERIMA</span><span class="stat__value stat__value--sm">{{ $rp($receivedTotal) }}</span><span class="stat__hint muted">menurut tanggal pembayaran</span></div>
+    <div class="stat {{ $receivables->isNotEmpty() ? 'stat--warn' : '' }}"><span class="stat__label mono">PIUTANG</span><span class="stat__value stat__value--sm">{{ $rp($receivableTotal) }}</span><span class="stat__hint muted">{{ $receivables->count() }} servis selesai belum lunas</span></div>
 </section>
 
 <section class="card" aria-labelledby="daily-title">
@@ -40,6 +55,38 @@
         </ul>
     @endif
 </section>
+
+<div class="split split--even">
+    <section class="card" aria-labelledby="pay-title">
+        <h2 id="pay-title" class="h3">Pembayaran diterima</h2>
+        <p class="muted small-note">Per cara bayar pada periode ini.</p>
+        @forelse (\App\Models\ServicePayment::METHODS as $key => $label)
+            @php $r = $received->get($key); @endphp
+            @if ($r)
+                <div class="row">
+                    <div class="row__main"><strong>{{ $label }}</strong><span class="mono muted">{{ $r->n }} pembayaran</span></div>
+                    <span class="mono qty">{{ $rp((int) $r->total) }}</span>
+                </div>
+            @endif
+        @empty
+        @endforelse
+        @if ($received->isEmpty())<p class="empty-note muted">Belum ada pembayaran pada periode ini.</p>@endif
+    </section>
+
+    <section class="card" aria-labelledby="ar-title">
+        <h2 id="ar-title" class="h3">Piutang (belum lunas)</h2>
+        <p class="muted small-note">Servis selesai pada periode ini, urut dari sisa terbesar.</p>
+        @forelse ($receivables->take(6) as $s)
+            <a class="row" href="{{ route('services.show', $s) }}">
+                <div class="row__main"><strong>{{ $s->customer_name }}</strong><span class="mono muted">{{ $s->number }} · {{ $s->plate }}</span></div>
+                <span class="mono qty">{{ $rp($s->balance) }}</span>
+            </a>
+        @empty
+            <p class="empty-note muted">Tidak ada piutang. Semua servis selesai sudah lunas.</p>
+        @endforelse
+        @if ($receivables->count() > 6)<a class="link mono" href="{{ route('services.index', ['payment' => 'unpaid']) }}">LIHAT {{ $receivables->count() - 6 }} LAINNYA →</a>@endif
+    </section>
+</div>
 
 <div class="split">
     <section class="card" aria-labelledby="top-title">

@@ -35,6 +35,8 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
    - Data contoh: `php artisan db:seed --class=ServiceFlowDemoSeeder` (3 servis menunggu, 3 dikerjakan, sisanya selesai dengan pembayaran bervariasi). Dipanggil otomatis oleh `ServiceDemoSeeder`.
    - Tes: `tests/Feature/ServiceFlowTest.php` (jalankan `php artisan test`). Belum pernah dijalankan di sandbox (PHP 8.3, Laravel butuh 8.4); sintaks Blade/PHP dan SQL (SQLite) sudah dicek manual. Jalankan `php artisan migrate` sebelum memakai.
 
+10. **Laporan diperluas (2026-12-11):** periode cepat (7 hari / bulan ini / bulan lalu / tahun ini), perbandingan % dengan periode sebelumnya (jumlah servis, pendapatan, laba), kartu "Uang diterima" (dari `service_payments` menurut tanggal bayar) dan "Piutang" (servis selesai belum lunas), panel "Pembayaran diterima per cara bayar" dan "Piutang". Ekspor CSV servis: tambah kolom Dibayar & Sisa tagihan, label status benar (Menunggu/Dikerjakan/Selesai/Dibatalkan). Kode: `ReportController` (`summarize`, `presets`), `reports/index.blade.php`. Tes: `tests/Feature/ReportTest.php` (belum dijalankan di sandbox).
+
 ## Cara menerapkan & menjalankan
 - File berubah ada di zip `torque-glass-files.zip` (struktur folder sama dengan repo; timpa ke folder proyek).
 - `npm install` lalu `npm run dev` (atau `npm run build`), `php artisan serve`.
@@ -57,4 +59,4 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 - Versi ringan untuk HP: kurangi `--glass-blur` (34px → ~12px) dan hentikan animasi `body::before` di layar kecil (`@media (max-width: 880px)`), supaya tidak lag di HP kelas bawah.
 - PWA (manifest.json, ikon, service worker) lalu APK pembungkus (PWABuilder/Capacitor). Syarat: web di-host online dengan HTTPS.
 - Seeder data setahun penuh agar grafik "Tahun lalu" terisi.
-- Sekarang fokus: memperbaiki fitur-fitur aplikasi. Ide berikutnya: tes otomatis lain, laporan (laba, barang terlaris, piutang), catatan aktivitas, cetak struk 58 mm.
+- Sekarang fokus: memperbaiki fitur-fitur aplikasi. Ide berikutnya: catatan aktivitas (siapa mengubah apa), cetak struk 58 mm, filter tanggal + ekspor di Mutasi/Barang, saran jumlah belanja dari pemakaian 30 hari.

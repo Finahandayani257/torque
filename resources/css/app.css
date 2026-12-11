@@ -720,6 +720,12 @@ a.row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); box
 .service-form .field + .field { margin-top: 12px; }
 .row form { margin: 0; }
 
+/* laporan: periode cepat dan perbandingan */
+.presets { margin-bottom: 14px; }
+.delta { font-size: .74rem; font-weight: 600; }
+.delta--up { color: var(--ok); }
+.delta--down { color: var(--danger); }
+
 /* pilihan periode grafik */
 .tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .tabs__item { padding: 6px 14px; border-radius: 10px; font-size: .8rem; font-weight: 500; color: var(--muted); transition: background .15s, color .15s; }
