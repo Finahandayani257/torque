@@ -1,6 +1,6 @@
 # TORQUE — catatan lanjut proyek (point.md)
 
-Terakhir diperbarui: 2026-12-04 (tema aurora glass).
+Terakhir diperbarui: 2026-12-11 (tema aurora glass + periode grafik).
 
 Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia, ringkas.
 
@@ -24,6 +24,9 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
    - Tabel bersih: kepala kaca halus abu, garis rambut antar baris, tanpa garis kolom/belang, hover teal lembut. Batang grafik gradasi teal-mint.
    - Blok "Kulit aurora glass" ada di `resources/css/app.css` SEBELUM bagian animasi; token ada di paling atas file. Animasi, mode gelap/terang, transisi tema tidak diubah.
 
+8. **Grafik dashboard punya pilihan periode** (tab "14 hari / Bulan lalu / Tahun lalu", lewat `?periode=14-hari|bulan-lalu|tahun-lalu`, tanpa JS): logika di `DashboardController` (bulan lalu = per hari, tahun lalu = kalender tahun sebelumnya per bulan, 12 batang; selain 14 hari yang disorot batang tertinggi), markup di `dashboard.blade.php`, gaya `.tabs`/`.chart-meta` di app.css (kolom grafik dinamis via `--cols`/`--gap`).
+   - Catatan: data contoh `ServiceDemoSeeder` hanya mencakup ~4 minggu terakhir, jadi "Tahun lalu" kosong. Ide: seeder tambahan untuk data setahun lalu (perhatikan stok: `ServiceDesk::record` mengurangi stok).
+
 ## Cara menerapkan & menjalankan
 - File berubah ada di zip `torque-glass-files.zip` (struktur folder sama dengan repo; timpa ke folder proyek).
 - `npm install` lalu `npm run dev` (atau `npm run build`), `php artisan serve`.
@@ -39,3 +42,5 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 ## Catatan kerja
 - Jangan pakai `git stash -u` (pernah menghilangkan file patch yang belum ter-track).
 - Kontras: tombol terang = putih di #0b7c8a (≈5:1); tombol gelap = teks #02161a di #2ddbc8. Cek ulang bila warna diubah.
+
+- Jika tampilan lama masih muncul di browser: jalankan `npm run build` (atau `npm run dev`) lalu Ctrl+Shift+R. `php artisan serve` memakai `public/build` bila `npm run dev` tidak jalan.

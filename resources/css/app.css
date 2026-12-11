@@ -524,7 +524,7 @@ a.row:hover { background: var(--surface-2); margin-inline: -24px; padding-inline
 .chart-legend__dot--today { background: var(--bar-today); }
 .chart { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; height: 270px; margin-top: 18px; }
 .chart__axis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .7rem; padding-bottom: 28px; line-height: 1; }
-.chart__plot { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px; }
+.chart__plot { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 14), minmax(0, 1fr)); gap: var(--gap, 8px); }
 .chart__plot::before { content: ''; position: absolute; inset: 0 0 28px 0; pointer-events: none; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 33.333%); border-bottom: 1px solid var(--border); }
 .chart__col { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 28px; justify-items: center; min-width: 0; }
 .chart__col:hover { z-index: 3; }
@@ -709,6 +709,18 @@ a.row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); box
 .chart__bar { border-radius: 8px 8px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c5) 70%, transparent), var(--bar)); }
 .chart__bar--today, .chart__col:hover .chart__bar--today { background: linear-gradient(180deg, #5eead4, #19c3d4); }
 .login__demo { text-transform: none; letter-spacing: 0; }
+
+/* pilihan periode grafik */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.tabs__item { padding: 6px 14px; border-radius: 10px; font-size: .8rem; font-weight: 500; color: var(--muted); transition: background .15s, color .15s; }
+.tabs__item:hover { color: var(--text); }
+.tabs__item.is-active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chart-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.chart-meta .small-note { margin: 4px 0 8px; }
+.chart-meta strong { color: var(--text); font-weight: 600; }
+.chart__col:first-child .chart__tip { left: 0; transform: translateY(-8px); }
+.chart__col { min-width: 0; }
+@media (max-width: 640px) { .chart__plot[style*='--cols: 31'] .chart__col:not(:nth-child(5n+1)) .chart__label, .chart__plot[style*='--cols: 30'] .chart__col:not(:nth-child(5n+1)) .chart__label, .chart__plot[style*='--cols: 28'] .chart__col:not(:nth-child(5n+1)) .chart__label, .chart__plot[style*='--cols: 29'] .chart__col:not(:nth-child(5n+1)) .chart__label { visibility: hidden; } }
 
 /* blok sorotan: kaca teal-biru */
 .auth__brand, .promo, .mock__chart, .cta {

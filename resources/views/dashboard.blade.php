@@ -26,17 +26,24 @@
 <section class="card chart-card" aria-labelledby="chart-title">
     <div class="card__head">
         <h2 id="chart-title" class="h3">Pemasukan servis</h2>
+        <nav class="tabs" aria-label="Periode grafik">
+            <a href="{{ route('dashboard') }}" class="tabs__item {{ $period === '14-hari' ? 'is-active' : '' }}" @if ($period === '14-hari') aria-current="true" @endif>14 hari</a>
+            <a href="{{ route('dashboard', ['periode' => 'bulan-lalu']) }}" class="tabs__item {{ $period === 'bulan-lalu' ? 'is-active' : '' }}" @if ($period === 'bulan-lalu') aria-current="true" @endif>Bulan lalu</a>
+            <a href="{{ route('dashboard', ['periode' => 'tahun-lalu']) }}" class="tabs__item {{ $period === 'tahun-lalu' ? 'is-active' : '' }}" @if ($period === 'tahun-lalu') aria-current="true" @endif>Tahun lalu</a>
+        </nav>
+    </div>
+    <div class="chart-meta">
+        <p class="muted small-note">{{ $title }} · {{ $chartCount }} servis selesai · total <strong>{{ \App\Support\Access::rupiah($chartTotal) }}</strong></p>
         <div class="chart-legend muted">
-            <span><i class="chart-legend__dot chart-legend__dot--today"></i>Hari ini</span>
-            <span><i class="chart-legend__dot"></i>Hari lain</span>
+            <span><i class="chart-legend__dot chart-legend__dot--today"></i>{{ $period === '14-hari' ? 'Hari ini' : 'Tertinggi' }}</span>
+            <span><i class="chart-legend__dot"></i>{{ $period === 'tahun-lalu' ? 'Bulan lain' : 'Hari lain' }}</span>
         </div>
     </div>
-    <p class="muted small-note">14 hari terakhir, servis yang selesai.</p>
-    <div class="chart" role="img" aria-label="Grafik batang pemasukan servis 14 hari terakhir">
+    <div class="chart" role="img" aria-label="Grafik batang pemasukan servis: {{ $title }}">
         <div class="chart__axis mono muted" aria-hidden="true">
             <span>{{ $short($chartMax) }}</span><span>{{ $short((int) round($chartMax * 2 / 3)) }}</span><span>{{ $short((int) round($chartMax / 3)) }}</span><span>0</span>
         </div>
-        <div class="chart__plot">
+        <div class="chart__plot" style="--cols: {{ $chartCols }}; --gap: {{ $chartCols > 20 ? 3 : 8 }}px">
             @foreach ($chart as $d)
                 <div class="chart__col">
                     <span class="chart__bar {{ $d['today'] ? 'chart__bar--today' : '' }}" style="height: {{ max(2, round($d['total'] / $chartMax * 100)) }}%">

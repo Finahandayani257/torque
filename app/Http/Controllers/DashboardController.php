@@ -6,11 +6,12 @@ use App\Models\Item;
 use App\Models\Service;
 use App\Models\StockMovement;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
         $stats = [
             'items' => Item::count(),
@@ -31,30 +32,57 @@ class DashboardController extends Controller
 
         $recent = StockMovement::with(['item', 'user'])->latest()->limit(6)->get();
 
-        // Pemasukan servis 14 hari terakhir (servis yang dibatalkan tidak dihitung).
-        $from = today()->subDays(13);
-        $byDay = Service::with('lines')
+        // Pemasukan servis (servis yang dibatalkan tidak dihitung): 14 hari terakhir,
+        // bulan lalu (per hari), atau tahun lalu (per bulan).
+        $period = in_array($request->query('periode'), ['bulan-lalu', 'tahun-lalu'], true) ? $request->query('periode') : '14-hari';
+
+        if ($period === 'bulan-lalu') {
+            $start = today()->subMonthNoOverflow()->startOfMonth();
+            $end = $start->copy()->endOfMonth();
+            $unit = 'day';
+            $title = ucfirst($start->locale('id')->translatedFormat('F Y'));
+        } elseif ($period === 'tahun-lalu') {
+            $start = today()->subYear()->startOfYear();
+            $end = $start->copy()->endOfYear();
+            $unit = 'month';
+            $title = 'Tahun '.$start->year;
+        } else {
+            $start = today()->subDays(13);
+            $end = today()->endOfDay();
+            $unit = 'day';
+            $title = '14 hari terakhir';
+        }
+
+        $services = Service::with('lines')
             ->where('status', 'done')
-            ->where('created_at', '>=', $from)
+            ->whereBetween('created_at', [$start, $end])
             ->get()
-            ->groupBy(fn ($s) => $s->created_at->toDateString());
+            ->groupBy(fn ($s) => $unit === 'month' ? $s->created_at->format('Y-m') : $s->created_at->toDateString());
 
-        $chart = collect(range(13, 0))->map(function ($ago) use ($byDay) {
-            $day = today()->subDays($ago);
-            $list = $byDay->get($day->toDateString(), collect());
-
-            return [
-                'label' => $day->format('j'),
-                'full' => $day->locale('id')->translatedFormat('j M'),
+        $chart = collect();
+        for ($d = $start->copy(); $d->lte($end); $unit === 'month' ? $d->addMonthNoOverflow() : $d->addDay()) {
+            $list = $services->get($unit === 'month' ? $d->format('Y-m') : $d->toDateString(), collect());
+            $chart->push([
+                'label' => $unit === 'month' ? $d->locale('id')->translatedFormat('M') : $d->format('j'),
+                'full' => $unit === 'month' ? ucfirst($d->locale('id')->translatedFormat('F Y')) : $d->locale('id')->translatedFormat('j M'),
                 'count' => $list->count(),
                 'total' => (int) $list->sum(fn ($s) => $s->total),
-                'today' => $ago === 0,
-            ];
-        });
+                'today' => $period === '14-hari' && $d->isToday(),
+            ]);
+        }
+
+        // Selain 14 hari, yang disorot adalah titik tertinggi (kalau ada pemasukan).
         $chartMax = max(1, (int) $chart->max('total'));
+        if ($period !== '14-hari' && $chart->max('total') > 0) {
+            $peak = $chart->search(fn ($r) => $r['total'] === $chart->max('total'));
+            $chart = $chart->map(function ($r, $i) use ($peak) { $r['today'] = $i === $peak; return $r; });
+        }
+        $chartTotal = (int) $chart->sum('total');
+        $chartCount = (int) $chart->sum('count');
+        $chartCols = $chart->count();
 
         $recentServices = Service::with('lines')->latest()->limit(5)->get();
 
-        return view('dashboard', compact('stats', 'lowItems', 'recent', 'chart', 'chartMax', 'recentServices'));
+        return view('dashboard', compact('stats', 'lowItems', 'recent', 'chart', 'chartMax', 'chartTotal', 'chartCount', 'chartCols', 'period', 'title', 'recentServices'));
     }
 }
