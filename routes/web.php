@@ -51,6 +51,7 @@ Route::middleware(['auth', EnsureActive::class])->group(function () {
         Route::patch('/users/{user}/active', [UserController::class, 'toggleActive'])->name('users.active');
 
         Route::post('/services/{service}/cancel', [ServiceController::class, 'cancel'])->name('services.cancel');
+        Route::delete('/services/{service}/payments/{payment}', [ServiceController::class, 'unpay'])->name('services.payments.destroy');
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export/services', [ReportController::class, 'exportServices'])->name('reports.export.services');
@@ -73,6 +74,8 @@ Route::middleware(['auth', EnsureActive::class])->group(function () {
     Route::get('/services/create', [ServiceController::class, 'create'])->name('services.create');
     Route::post('/services', [ServiceController::class, 'store'])->name('services.store');
     Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
+    Route::post('/services/{service}/status', [ServiceController::class, 'status'])->name('services.status');
+    Route::post('/services/{service}/payments', [ServiceController::class, 'pay'])->name('services.pay');
     Route::get('/services/{service}/print', [ServiceController::class, 'print'])->name('services.print');
 
     Route::get('/shopping-list', ShoppingListController::class)->name('shopping.index');

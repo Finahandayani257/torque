@@ -15,8 +15,18 @@
         <label for="status">Status</label>
         <select id="status" name="status">
             <option value="">Semua</option>
+            <option value="open" @selected($filters['status'] === 'open')>Dalam antrian (menunggu + dikerjakan)</option>
+            <option value="waiting" @selected($filters['status'] === 'waiting')>Menunggu</option>
+            <option value="working" @selected($filters['status'] === 'working')>Dikerjakan</option>
             <option value="done" @selected($filters['status'] === 'done')>Selesai</option>
             <option value="canceled" @selected($filters['status'] === 'canceled')>Dibatalkan</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="payment">Pembayaran</label>
+        <select id="payment" name="payment">
+            <option value="">Semua</option>
+            <option value="unpaid" @selected($filters['payment'] === 'unpaid')>Belum lunas</option>
         </select>
     </div>
     <div class="toolbar__actions">
@@ -30,7 +40,7 @@
 <div class="card card--flush">
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>No. servis</th><th>Pelanggan</th><th>Kendaraan</th><th class="num">Total</th><th>Status</th></tr></thead>
+            <thead><tr><th>No. servis</th><th>Pelanggan</th><th>Kendaraan</th><th class="num">Total</th><th>Status</th><th>Pembayaran</th></tr></thead>
             <tbody>
             @forelse ($services as $s)
                 <tr @class(['row-off' => $s->is_canceled])>
@@ -41,12 +51,14 @@
                     <td>{{ $s->customer_name }}<span class="mono muted block">{{ $s->customer_phone ?: '—' }}</span></td>
                     <td><span class="plate mono">{{ $s->plate }}</span><span class="muted block">{{ $s->vehicle ?: '—' }}</span></td>
                     <td class="num mono">{{ \App\Support\Access::rupiah($s->total) }}</td>
+                    <td><x-service-status :service="$s" /></td>
                     <td>
-                        @if ($s->is_canceled)<span class="badge badge--off">DIBATALKAN</span>@else<span class="badge badge--ok"><span class="badge__dot" aria-hidden="true"></span>SELESAI</span>@endif
+                        <x-payment-badge :service="$s" />
+                        @if (! $s->is_canceled && $s->payment_state === 'partial')<span class="mono muted block">sisa {{ \App\Support\Access::rupiah($s->balance) }}</span>@endif
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5"><div class="empty"><h2 class="h3">Belum ada servis</h2><p class="muted">Catat servis pertama untuk mulai.</p><a class="btn btn--primary" href="{{ route('services.create') }}">+ Servis baru</a></div></td></tr>
+                <tr><td colspan="6"><div class="empty"><h2 class="h3">Belum ada servis</h2><p class="muted">Catat servis pertama untuk mulai.</p><a class="btn btn--primary" href="{{ route('services.create') }}">+ Servis baru</a></div></td></tr>
             @endforelse
             </tbody>
         </table>

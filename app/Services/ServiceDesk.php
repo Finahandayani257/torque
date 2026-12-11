@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Item;
 use App\Models\Service;
+use App\Models\ServicePayment;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\Access;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 class ServiceDesk
 {
     /**
-     * @param  array{customer_name:string,customer_phone?:?string,vehicle?:?string,plate:string,complaint?:?string,labor_fee?:int|string|null,lines:array<int,array{item_id:int|string,quantity:int|string}>}  $data
+     * @param  array{customer_name:string,customer_phone?:?string,vehicle?:?string,plate:string,complaint?:?string,status?:string,paid?:int|string|null,method?:?string,labor_fee?:int|string|null,lines:array<int,array{item_id:int|string,quantity:int|string}>}  $data
      */
     public function record(array $data, User $user, ?CarbonInterface $at = null): Service
     {
@@ -54,7 +56,7 @@ class ServiceDesk
                 'plate' => self::normalizePlate($data['plate']),
                 'complaint' => $data['complaint'] ?? null,
                 'labor_fee' => (int) ($data['labor_fee'] ?? 0),
-                'status' => 'done',
+                'status' => in_array($data['status'] ?? null, ['waiting', 'working', 'done'], true) ? $data['status'] : 'waiting',
                 'user_id' => $user->id,
             ]);
             $service->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
@@ -82,8 +84,73 @@ class ServiceDesk
                 ])->save();
             }
 
-            return $service->load('lines');
+            $service->load('lines');
+
+            // Uang muka / pembayaran di muka (opsional).
+            $paid = (int) ($data['paid'] ?? 0);
+            if ($paid > 0) {
+                if ($paid > $service->total) {
+                    throw ValidationException::withMessages(['paid' => 'Pembayaran melebihi total ('.Access::rupiah($service->total).').']);
+                }
+                $this->addPayment($service, $paid, $data['method'] ?? 'cash', $user, $at);
+            }
+
+            return $service;
         });
+    }
+
+    /** Catat pembayaran (boleh dicicil). Tidak boleh melebihi sisa tagihan. */
+    public function pay(Service $service, int $amount, string $method, User $user, ?CarbonInterface $at = null): ServicePayment
+    {
+        return DB::transaction(function () use ($service, $amount, $method, $user, $at) {
+            $service = Service::lockForUpdate()->with(['lines', 'payments'])->findOrFail($service->id);
+
+            if ($service->is_canceled) {
+                throw ValidationException::withMessages(['amount' => 'Servis yang dibatalkan tidak bisa dibayar.']);
+            }
+            if ($amount < 1) {
+                throw ValidationException::withMessages(['amount' => 'Jumlah bayar minimal Rp 1.']);
+            }
+            if ($amount > $service->balance) {
+                throw ValidationException::withMessages(['amount' => 'Jumlah melebihi sisa tagihan ('.Access::rupiah($service->balance).').']);
+            }
+
+            return $this->addPayment($service, $amount, $method, $user, $at);
+        });
+    }
+
+    /** Pindah ke status berikutnya (menunggu -> dikerjakan -> selesai). */
+    public function advance(Service $service, string $to): Service
+    {
+        return DB::transaction(function () use ($service, $to) {
+            $service = Service::lockForUpdate()->findOrFail($service->id);
+
+            if (! in_array($to, $service->next_statuses, true)) {
+                throw ValidationException::withMessages(['status' => "Status {$service->status_label} tidak bisa diubah ke ".(Service::STATUSES[$to] ?? $to).'.']);
+            }
+
+            $service->update(['status' => $to]);
+
+            return $service;
+        });
+    }
+
+    private function addPayment(Service $service, int $amount, string $method, User $user, ?CarbonInterface $at): ServicePayment
+    {
+        $at ??= now();
+
+        $payment = (new ServicePayment)->forceFill([
+            'service_id' => $service->id,
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'method' => array_key_exists($method, ServicePayment::METHODS) ? $method : 'cash',
+            'paid_at' => $at,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
+        $payment->save();
+
+        return $payment;
     }
 
     public function cancel(Service $service, User $user): Service
@@ -93,6 +160,10 @@ class ServiceDesk
 
             if ($service->is_canceled) {
                 return $service;
+            }
+
+            if ($service->payments()->exists()) {
+                throw ValidationException::withMessages(['status' => 'Servis ini sudah ada pembayarannya. Hapus pembayaran dulu sebelum membatalkan.']);
             }
 
             foreach ($service->lines as $line) {

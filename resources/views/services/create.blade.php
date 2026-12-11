@@ -96,6 +96,28 @@
                 </div>
                 <div class="sum__total"><dt>Total</dt><dd class="mono" data-sum-total>Rp 0</dd></div>
             </dl>
+            <div class="field">
+                <label for="status">Status awal</label>
+                <select id="status" name="status">
+                    <option value="waiting" @selected(old('status', 'waiting') === 'waiting')>Menunggu</option>
+                    <option value="working" @selected(old('status') === 'working')>Dikerjakan</option>
+                    <option value="done" @selected(old('status') === 'done')>Selesai</option>
+                </select>
+                @error('status')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="paid">Bayar di muka (Rp, boleh kosong)</label>
+                <input id="paid" name="paid" type="number" min="0" step="1" inputmode="numeric" value="{{ old('paid') }}" placeholder="0">
+                @error('paid')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="method">Cara bayar</label>
+                <select id="method" name="method">
+                    @foreach (\App\Models\ServicePayment::METHODS as $k => $label)
+                        <option value="{{ $k }}" @selected(old('method', 'cash') === $k)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <button class="btn btn--primary btn--block" type="submit">Simpan servis</button>
             <p class="hint muted">Harga jual barang diambil dari data barang saat servis disimpan.</p>
         </aside>

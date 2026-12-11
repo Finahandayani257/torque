@@ -96,6 +96,7 @@ class ServiceDemoSeeder extends Seeder
                     'vehicle' => self::VEHICLES[array_rand(self::VEHICLES)],
                     'plate' => sprintf('%s %d %s', self::AREAS[array_rand(self::AREAS)], mt_rand(1000, 9999), $this->letters(3)),
                     'complaint' => $complaint,
+                    'status' => 'done',
                     'labor_fee' => [15000, 25000, 25000, 35000, 40000, 50000, 65000][mt_rand(0, 6)],
                     'lines' => $lines,
                 ],
@@ -133,6 +134,9 @@ class ServiceDemoSeeder extends Seeder
         }
 
         $this->command?->info(count($plans).' servis ditambahkan.');
+
+        // Status bertahap + pembayaran bervariasi (antrian, sebagian, belum lunas).
+        $this->call(ServiceFlowDemoSeeder::class);
     }
 
     /** @return array<int, array{0:string,1:array<int, array{0:Item,1:int}>}> */

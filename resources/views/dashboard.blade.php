@@ -12,8 +12,9 @@
     <div class="stat"><span class="stat__label mono">TOTAL BARANG</span><span class="stat__value">{{ $stats['items'] }}</span></div>
     <div class="stat {{ $stats['low'] ? 'stat--warn' : '' }}"><span class="stat__label mono">STOK MENIPIS</span><span class="stat__value">{{ $stats['low'] }}</span><span class="stat__hint muted">termasuk {{ $stats['out'] }} habis</span></div>
     <div class="stat"><span class="stat__label mono">SERVIS HARI INI</span><span class="stat__value">{{ $stats['services_today'] }}</span><span class="stat__hint"><a class="link mono" href="{{ route('services.create') }}">+ SERVIS BARU</a></span></div>
-    <div class="stat"><span class="stat__label mono">MUTASI HARI INI</span><span class="stat__value">{{ $stats['today'] }}</span></div>
+    <div class="stat"><span class="stat__label mono">DALAM ANTRIAN</span><span class="stat__value">{{ $stats['queue'] }}</span><span class="stat__hint"><a class="link mono" href="{{ route('services.index', ['status' => 'open']) }}">LIHAT ANTRIAN</a></span></div>
     @if ($owner)
+        <div class="stat {{ $stats['unpaid_count'] ? 'stat--warn' : '' }}"><span class="stat__label mono">BELUM LUNAS</span><span class="stat__value stat__value--sm">{{ \App\Support\Access::rupiah($stats['unpaid_due']) }}</span><span class="stat__hint"><a class="link mono" href="{{ route('services.index', ['payment' => 'unpaid']) }}">{{ $stats['unpaid_count'] }} SERVIS</a></span></div>
         <div class="stat"><span class="stat__label mono">NILAI PERSEDIAAN</span><span class="stat__value stat__value--sm">{{ \App\Support\Access::rupiah($stats['value']) }}</span><span class="stat__hint muted">harga beli × stok</span></div>
     @endif
 </section>
@@ -73,7 +74,7 @@
                     <span class="mono muted">{{ $s->plate }}{{ $s->vehicle ? ' · '.$s->vehicle : '' }}</span>
                 </div>
                 <div class="row__end">
-                    <span @class(['badge', 'badge--ok' => ! $s->is_canceled, 'badge--out' => $s->is_canceled])>{{ $s->is_canceled ? 'DIBATALKAN' : 'SELESAI' }}</span>
+                    <x-service-status :service="$s" />
                     <span class="mono qty">{{ \App\Support\Access::rupiah($s->total) }}</span>
                     <span class="mono muted svc-row__time">{{ $s->created_at->format('d M, H:i') }}</span>
                 </div>

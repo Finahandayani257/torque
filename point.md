@@ -1,6 +1,6 @@
 # TORQUE — catatan lanjut proyek (point.md)
 
-Terakhir diperbarui: 2026-12-11 (tema aurora glass + periode grafik).
+Terakhir diperbarui: 2026-12-11 (tema aurora glass, periode grafik, status & pembayaran servis).
 
 Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia, ringkas.
 
@@ -27,6 +27,14 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 8. **Grafik dashboard punya pilihan periode** (tab "14 hari / Bulan lalu / Tahun lalu", lewat `?periode=14-hari|bulan-lalu|tahun-lalu`, tanpa JS): logika di `DashboardController` (bulan lalu = per hari, tahun lalu = kalender tahun sebelumnya per bulan, 12 batang; selain 14 hari yang disorot batang tertinggi), markup di `dashboard.blade.php`, gaya `.tabs`/`.chart-meta` di app.css (kolom grafik dinamis via `--cols`/`--gap`).
    - Catatan: data contoh `ServiceDemoSeeder` hanya mencakup ~4 minggu terakhir, jadi "Tahun lalu" kosong. Ide: seeder tambahan untuk data setahun lalu (perhatikan stok: `ServiceDesk::record` mengurangi stok).
 
+9. **Status servis bertahap + pembayaran (2026-12-11):**
+   - Status: `waiting` (Menunggu) → `working` (Dikerjakan) → `done` (Selesai), `canceled` oleh pemilik. Hanya maju (tidak mundur). Servis baru default Menunggu (form punya pilihan "Status awal"). Stok tetap berkurang saat servis dicatat; batal = stok kembali.
+   - Pembayaran: tabel baru `service_payments` (boleh dicicil/uang muka; tunai/transfer/QRIS). Migration `2026_12_11_100000_...` otomatis menganggap servis lama yang `done` sudah lunas tunai. Sisa tagihan tidak boleh dilampaui; servis yang sudah ada pembayaran tidak bisa dibatalkan (hapus pembayaran dulu, hanya pemilik).
+   - Kode: `Service` (STATUSES, scope `unpaid`, accessor paid_total/balance/payment_state), `ServicePayment`, `ServiceDesk` (record/pay/advance/cancel), `ServiceController` (status, pay, unpay), route `services.status|pay|payments.destroy`, komponen `x-service-status` & `x-payment-badge`, halaman Servis (filter status/antrian/belum lunas), detail servis (langkah status + kartu pembayaran), nota cetak (dibayar/sisa), dashboard (kartu "Dalam antrian" dan "Belum lunas" khusus pemilik).
+   - Pemasukan di grafik/laporan tetap menghitung servis berstatus `done` (belum dibedakan lunas/belum).
+   - Data contoh: `php artisan db:seed --class=ServiceFlowDemoSeeder` (3 servis menunggu, 3 dikerjakan, sisanya selesai dengan pembayaran bervariasi). Dipanggil otomatis oleh `ServiceDemoSeeder`.
+   - Tes: `tests/Feature/ServiceFlowTest.php` (jalankan `php artisan test`). Belum pernah dijalankan di sandbox (PHP 8.3, Laravel butuh 8.4); sintaks Blade/PHP dan SQL (SQLite) sudah dicek manual. Jalankan `php artisan migrate` sebelum memakai.
+
 ## Cara menerapkan & menjalankan
 - File berubah ada di zip `torque-glass-files.zip` (struktur folder sama dengan repo; timpa ke folder proyek).
 - `npm install` lalu `npm run dev` (atau `npm run build`), `php artisan serve`.
@@ -49,4 +57,4 @@ Dibuat supaya proyek bisa dilanjutkan di akun/sesi lain. Bahasa kerja: Indonesia
 - Versi ringan untuk HP: kurangi `--glass-blur` (34px → ~12px) dan hentikan animasi `body::before` di layar kecil (`@media (max-width: 880px)`), supaya tidak lag di HP kelas bawah.
 - PWA (manifest.json, ikon, service worker) lalu APK pembungkus (PWABuilder/Capacitor). Syarat: web di-host online dengan HTTPS.
 - Seeder data setahun penuh agar grafik "Tahun lalu" terisi.
-- Sekarang fokus: memperbaiki fitur-fitur aplikasi.
+- Sekarang fokus: memperbaiki fitur-fitur aplikasi. Ide berikutnya: tes otomatis lain, laporan (laba, barang terlaris, piutang), catatan aktivitas, cetak struk 58 mm.

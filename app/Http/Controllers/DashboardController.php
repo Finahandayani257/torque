@@ -18,7 +18,10 @@ class DashboardController extends Controller
             'low' => Item::lowStock()->count(),
             'out' => Item::status('out')->count(),
             'today' => StockMovement::whereDate('created_at', today())->count(),
-            'services_today' => Service::where('status', 'done')->whereDate('created_at', today())->count(),
+            'services_today' => Service::where('status', '!=', 'canceled')->whereDate('created_at', today())->count(),
+            'queue' => Service::whereIn('status', ['waiting', 'working'])->count(),
+            'unpaid_count' => Service::unpaid()->count(),
+            'unpaid_due' => (int) Service::unpaid()->selectRaw('COALESCE(SUM('.Service::TOTAL_SQL.' - '.Service::PAID_SQL.'), 0) as due')->value('due'),
             'value' => (int) DB::table('items')
                 ->selectRaw('COALESCE(SUM(items.buy_price * '.Item::STOCK_SQL.'), 0) as total')
                 ->value('total'),
@@ -81,7 +84,7 @@ class DashboardController extends Controller
         $chartCount = (int) $chart->sum('count');
         $chartCols = $chart->count();
 
-        $recentServices = Service::with('lines')->latest()->limit(5)->get();
+        $recentServices = Service::with(['lines', 'payments'])->latest()->limit(5)->get();
 
         return view('dashboard', compact('stats', 'lowItems', 'recent', 'chart', 'chartMax', 'chartTotal', 'chartCount', 'chartCols', 'period', 'title', 'recentServices'));
     }

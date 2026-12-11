@@ -5,7 +5,7 @@
 @php $owner = \App\Support\Access::owner(); @endphp
 <x-page-header :title="'Servis '.$service->number" :subtitle="$service->created_at->format('d M Y, H:i').' · dicatat oleh '.($service->user->name ?? '—')">
     <a class="btn btn--ghost" href="{{ route('services.print', $service) }}" target="_blank" rel="noopener">Cetak nota</a>
-    @if ($owner && ! $service->is_canceled)
+    @if ($owner && ! $service->is_canceled && $service->paid_total === 0)
         <form method="post" action="{{ route('services.cancel', $service) }}" data-confirm="Batalkan servis {{ $service->number }}? Stok barang akan dikembalikan.">
             @csrf
             <button class="btn btn--danger" type="submit">Batalkan servis</button>
@@ -13,6 +13,7 @@
     @endif
 </x-page-header>
 
+@error('status')<div class="flash flash--err" role="alert">{{ $message }}</div>@enderror
 @if ($service->is_canceled)
     <div class="flash flash--err" role="status">Servis ini sudah dibatalkan. Stok barang telah dikembalikan lewat mutasi masuk.</div>
 @endif
@@ -42,6 +43,70 @@
     </section>
 
     <div class="stack">
+        <section class="card">
+            <div class="card__head"><h2 class="h3">Status</h2><x-service-status :service="$service" /></div>
+            @unless ($service->is_canceled)
+                <ol class="steps" aria-label="Alur servis">
+                    @php $order = ['waiting', 'working', 'done']; $at = array_search($service->status, $order, true); @endphp
+                    @foreach ($order as $i => $st)
+                        <li @class(['steps__item', 'is-done' => $i < $at, 'is-now' => $i === $at])>{{ \App\Models\Service::STATUSES[$st] }}</li>
+                    @endforeach
+                </ol>
+                @if ($service->next_statuses)
+                    <div class="form-actions">
+                        @foreach ($service->next_statuses as $next)
+                            <form method="post" action="{{ route('services.status', $service) }}">
+                                @csrf
+                                <input type="hidden" name="status" value="{{ $next }}">
+                                <button class="btn {{ $loop->last ? 'btn--primary' : 'btn--ghost' }} btn--small" type="submit">{{ $next === 'working' ? 'Mulai dikerjakan' : 'Tandai selesai' }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                @endif
+            @endunless
+        </section>
+
+        @unless ($service->is_canceled)
+        <section class="card">
+            <div class="card__head"><h2 class="h3">Pembayaran</h2><x-payment-badge :service="$service" /></div>
+            <dl class="sum">
+                <div><dt>Total</dt><dd class="mono">{{ \App\Support\Access::rupiah($service->total) }}</dd></div>
+                <div><dt>Sudah dibayar</dt><dd class="mono">{{ \App\Support\Access::rupiah($service->paid_total) }}</dd></div>
+                <div class="sum__total"><dt>Sisa</dt><dd class="mono">{{ \App\Support\Access::rupiah($service->balance) }}</dd></div>
+            </dl>
+            @foreach ($service->payments as $pay)
+                <div class="row">
+                    <div class="row__main"><strong class="mono">{{ \App\Support\Access::rupiah($pay->amount) }}</strong><span class="mono muted">{{ $pay->paid_at->format('d M Y, H:i') }} · {{ $pay->method_label }}{{ $pay->user ? ' · '.$pay->user->name : '' }}</span></div>
+                    @if ($owner)
+                        <form method="post" action="{{ route('services.payments.destroy', [$service, $pay]) }}" data-confirm="Hapus pembayaran {{ \App\Support\Access::rupiah($pay->amount) }}?">
+                            @csrf @method('delete')
+                            <button class="btn btn--ghost btn--small" type="submit">Hapus</button>
+                        </form>
+                    @endif
+                </div>
+            @endforeach
+            @if ($service->balance > 0)
+                <form class="form" method="post" action="{{ route('services.pay', $service) }}">
+                    @csrf
+                    <div class="field">
+                        <label for="amount">Jumlah bayar (Rp)</label>
+                        <input id="amount" name="amount" type="number" min="1" max="{{ $service->balance }}" step="1" inputmode="numeric" value="{{ old('amount', $service->balance) }}" required>
+                        @error('amount')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="method">Cara bayar</label>
+                        <select id="method" name="method">
+                            @foreach (\App\Models\ServicePayment::METHODS as $k => $label)
+                                <option value="{{ $k }}" @selected(old('method', 'cash') === $k)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button class="btn btn--primary btn--block" type="submit">Catat pembayaran</button>
+                </form>
+            @endif
+        </section>
+        @endunless
+
         <section class="card">
             <h2 class="h3">Pelanggan</h2>
             <dl class="kv">

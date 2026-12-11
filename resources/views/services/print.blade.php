@@ -28,7 +28,7 @@
 <div class="nota">
     <div class="actions"><button type="button" onclick="window.print()">Cetak</button></div>
     <h1>TORQUE</h1>
-    <p class="sub">Nota servis · {{ $service->number }} · {{ $service->created_at->format('d M Y, H:i') }}</p>
+    <p class="sub">Nota servis · {{ $service->number }} · {{ $service->created_at->format('d M Y, H:i') }} · {{ $service->status_label }}</p>
     @if ($service->is_canceled)<div class="canceled">DIBATALKAN</div>@endif
 
     <dl class="meta">
@@ -45,6 +45,12 @@
         @endforeach
         <tr><td colspan="3">Biaya jasa</td><td class="num">{{ \App\Support\Access::rupiah($service->labor_fee) }}</td></tr>
         <tr class="total"><td colspan="3">TOTAL</td><td class="num">{{ \App\Support\Access::rupiah($service->total) }}</td></tr>
+        @unless ($service->is_canceled)
+            @foreach ($service->payments as $pay)
+                <tr><td colspan="3">Dibayar {{ $pay->paid_at->format('d M Y') }} ({{ $pay->method_label }})</td><td class="num">{{ \App\Support\Access::rupiah($pay->amount) }}</td></tr>
+            @endforeach
+            <tr class="total"><td colspan="3">{{ $service->balance === 0 ? 'LUNAS' : 'SISA TAGIHAN' }}</td><td class="num">{{ $service->balance === 0 ? '—' : \App\Support\Access::rupiah($service->balance) }}</td></tr>
+        @endunless
         </tbody>
     </table>
     <p class="foot">Terima kasih. Dilayani oleh {{ $service->user->name ?? '—' }}.</p>
